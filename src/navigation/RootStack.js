@@ -8,6 +8,7 @@ import TabNavigation from './TabNavigation';
 // screens
 import ModalMusicPlayer from '../screens/ModalMusicPlayer';
 import ModalMoreOptions from '../screens/ModalMoreOptions';
+import TabLayout from '../components/TabLayout';
 
 const Stack = createNativeStackNavigator();
 
@@ -21,7 +22,7 @@ function RootStack() {
       >
         <Stack.Screen
           name="TabNavigation"
-          component={TabNavigation}
+          component={TabLayout}
           options={{
             headerShown: false
           }}

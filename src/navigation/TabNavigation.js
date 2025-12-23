@@ -1,30 +1,27 @@
 import * as React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { colors } from '../constants';
 
-// navigation stacks
 import StackHome from './StackHome';
 import StackSearch from './StackSearch';
 import StackLibrary from './StackLibrary';
-
-// components
-import CustomTabBar from '../components/CustomTabBar';
-
-// icons
 import SvgTabHome from '../icons/Svg.TabHome';
-import SvgTabLibrary from '../icons/Svg.TabLibrary';
 import SvgTabSearch from '../icons/Svg.TabSearch';
+import SvgTabLibrary from '../icons/Svg.TabLibrary';
+
+import CustomTabBar from '../components/CustomTabBar';
+import { useIsWebSidebar } from '../utils/useIsWebSidebar';
 
 const Tab = createBottomTabNavigator();
 
-function TabNavigation() {
+export default function TabNavigator() {
+  const isWebSidebar = useIsWebSidebar();
+
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
+    screenOptions={({ route }) => ({
         headerShown: false,
         tabBarIcon: ({ active }) => {
           let icon = <SvgTabHome active={active} />;
-
           if (route.name === 'StackSearch') {
             icon = <SvgTabSearch active={active} />;
           } else if (route.name === 'StackLibrary') {
@@ -32,35 +29,16 @@ function TabNavigation() {
           }
 
           return icon;
-        },
-        tabBarActiveTintColor: colors.white,
-        tabBarInactiveTintColor: colors.greyInactive
+        }
       })}
-      tabBar={(props) => <CustomTabBar {...props} />}
+      tabBar={(props) => {
+        if (isWebSidebar) return null;
+        return <CustomTabBar {...props} />;
+      }}
     >
-      <Tab.Screen
-        name="StackHome"
-        component={StackHome}
-        options={{
-          tabBarLabel: 'Home'
-        }}
-      />
-      <Tab.Screen
-        name="StackSearch"
-        component={StackSearch}
-        options={{
-          tabBarLabel: 'Search'
-        }}
-      />
-      <Tab.Screen
-        name="StackLibrary"
-        component={StackLibrary}
-        options={{
-          tabBarLabel: 'Library'
-        }}
-      />
+      <Tab.Screen name="StackHome" component={StackHome} />
+      <Tab.Screen name="StackSearch" component={StackSearch} />
+      <Tab.Screen name="StackLibrary" component={StackLibrary} />
     </Tab.Navigator>
   );
 }
-
-export default TabNavigation;
