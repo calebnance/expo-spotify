@@ -27,6 +27,8 @@ function Home() {
   });
 
   return (
+<View style={{borderWidth:6, backgroundColor: 'red'}}>
+
     <React.Fragment>
       {device.iPhoneNotch && (
         <Animated.View style={[styles.iPhoneNotch, { opacity: opacityIn }]} />
@@ -35,7 +37,6 @@ function Home() {
       <Animated.View style={[styles.containerHeader, { opacity: opacityOut }]}>
         <FontAwesome color={colors.white} name="cog" size={28} />
       </Animated.View>
-
       <Animated.ScrollView
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
@@ -62,6 +63,7 @@ function Home() {
         />
       </Animated.ScrollView>
     </React.Fragment>
+    </View>
   );
 }
 

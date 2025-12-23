@@ -1,6 +1,6 @@
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { colors, device, gStyle } from '../constants';
 
 // components
@@ -9,11 +9,12 @@ import BarMusicPlayer from './BarMusicPlayer';
 // context
 import Context from '../context';
 
-// https://reactnavigation.org/docs/5.x/bottom-tab-navigator/#tabbar
 function CustomTabBar({ descriptors, navigation, state }) {
-  // get main app state
   const { currentSongData, showMusicBar } = React.useContext(Context);
-
+  const { width } = useWindowDimensions();
+  
+  const isLargeScreen = width >= 768;
+  
   const focusedOptions = descriptors[state.routes[state.index].key].options;
 
   if (focusedOptions.tabBarVisible === false) {
@@ -22,25 +23,24 @@ function CustomTabBar({ descriptors, navigation, state }) {
 
   return (
     <React.Fragment>
-      {showMusicBar && <BarMusicPlayer song={currentSongData} />}
+      {showMusicBar && !isLargeScreen && <BarMusicPlayer song={currentSongData} />}
+      {isLargeScreen && showMusicBar && (
+        // For web, position music player differently
+        <View style={styles.musicPlayerWeb}>
+          <BarMusicPlayer song={currentSongData} />
+        </View>
+      )}
 
-      <View style={styles.container}>
+      <View style={[
+        styles.container,
+        isLargeScreen ? styles.containerLarge : styles.containerSmall
+      ]}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-
-          // default label
-          const defaultLabl =
-            options.title !== undefined ? options.title : route.name;
-          // label set
-          const label =
-            options.tabBarLabel !== undefined
-              ? options.tabBarLabel
-              : defaultLabl;
-
+          const defaultLabel = options.title !== undefined ? options.title : route.name;
+          const label = options.tabBarLabel !== undefined ? options.tabBarLabel : defaultLabel;
           const isFocused = state.index === index;
           const color = isFocused ? colors.white : colors.greyInactive;
-
-          // custom icon
           const Icon = options.tabBarIcon;
 
           const onPress = () => {
@@ -72,10 +72,16 @@ function CustomTabBar({ descriptors, navigation, state }) {
               testID={options.tabBarTestID}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={styles.containerTab}
+              style={isLargeScreen ? styles.containerTabLarge : styles.containerTabSmall}
             >
               <Icon active={isFocused} />
-              <Text style={[styles.label, { color }]}>{label}</Text>
+              <Text style={[
+                styles.label,
+                isLargeScreen ? styles.labelLarge : styles.labelSmall,
+                { color }
+              ]}>
+                {label}
+              </Text>
             </TouchableOpacity>
           );
         })}
@@ -85,7 +91,6 @@ function CustomTabBar({ descriptors, navigation, state }) {
 }
 
 CustomTabBar.propTypes = {
-  // required
   descriptors: PropTypes.object.isRequired,
   navigation: PropTypes.object.isRequired,
   state: PropTypes.object.isRequired
@@ -93,18 +98,54 @@ CustomTabBar.propTypes = {
 
 const styles = StyleSheet.create({
   container: {
-    ...gStyle.flexRowCenterAlign,
     backgroundColor: colors.grey,
+  },
+  
+  containerSmall: {
+    ...gStyle.flexRowCenterAlign,
     paddingBottom: device.iPhoneNotch ? 24 : 16,
-    paddingTop: 12
+    paddingTop: 12,
   },
-  containerTab: {
+  
+  containerLarge: {
+    flexDirection: 'column',
+    width: 80,
+    height: '100%',
+    justifyContent: 'flex-start',
+    paddingTop: 20,
+  },
+  
+  containerTabSmall: {
     ...gStyle.flex1,
-    ...gStyle.flexCenter
+    ...gStyle.flexCenter,
   },
+  
+  containerTabLarge: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 16,
+    justifyContent: 'center',
+  },
+  
   label: {
     ...gStyle.textSpotify12,
-    paddingTop: 4
+  },
+  
+  labelSmall: {
+    paddingTop: 4,
+  },
+  
+  labelLarge: {
+    marginTop: 8,
+    fontSize: 10,
+  },
+  
+  musicPlayerWeb: {
+    position: 'absolute',
+    bottom: 0,
+    left: 80, // Align with sidebar width
+    right: 0,
+    zIndex: 100,
   }
 });
 
